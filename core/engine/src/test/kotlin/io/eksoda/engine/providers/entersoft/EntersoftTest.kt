@@ -142,6 +142,28 @@ class EntersoftTest {
     }
 
     @Test
+    fun `links that end in the EN16931 format are the same receipt`() {
+        val base = "https://e-invoicing.gr/edocuments/ViewInvoice/-1/${FAKE_UUID}_0xxx0000"
+        val plain = REGISTRY.resolveUrl(base).second
+        for (suffix in listOf("/EN16931", "/en16931", "/EN16931/")) {
+            val (provider, withFormat) = REGISTRY.resolveUrl(base + suffix)
+            assertThat(provider, name = suffix).isEqualTo(ENTERSOFT)
+            // The same receipt, fetched from the same page as the link without the suffix.
+            assertThat(withFormat, name = suffix).isEqualTo(plain)
+        }
+        // Only that suffix, once.
+        val refused = listOf(
+            "$base/EN1693",
+            "$base/EN16931x",
+            "$base/EN16931/EN16931",
+            "$base/XML",
+        )
+        for (link in refused) {
+            assertFailure { REGISTRY.resolveUrl(link) }.isInstanceOf<UnsupportedUrlFormat>()
+        }
+    }
+
+    @Test
     fun `the issuer VAT is the nine digits that start its line`() {
         val sklavenitis = parseHtml(
             directory.resolve("sklavenitis_12_lines.html").readText(),
