@@ -13,9 +13,12 @@ public const val DOCUMENT_PATH: String = "/api/GetInvoice"
 internal const val UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
 private const val VIEW_PATH = "/edocuments/ViewInvoice"
 
-/** /edocuments/ViewInvoice/{ofenm}/{document UUID}_{access token} */
+/**
+ * /edocuments/ViewInvoice/{ofenm}/{document UUID}_{access token}, which some receipts print
+ * with the format after it (/EN16931). The receipt is fetched from the link without the format.
+ */
 private val PATH_RE = Regex(
-    """^$VIEW_PATH/(-?\d{1,6})/($UUID)_([0-9a-z]{4,32})/?$""",
+    """^$VIEW_PATH/(-?\d{1,6})/($UUID)_([0-9a-z]{4,32})(?:/EN16931)?/?$""",
     RegexOption.IGNORE_CASE,
 )
 private val VIEW_PATH_RE = Regex("""^$VIEW_PATH/?$""", RegexOption.IGNORE_CASE)
